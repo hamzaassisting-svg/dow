@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حرب الضوء</title>
+<meta name="claude:search" content="لعبة ليزر تاج بالواقع المعزز تعمل في المتصفح بكاميرا الموبايل. كل لاعب له رقم وفريق، والطلقة نمط ضوئي مشفر تلتقطه كاميرا الخصم فتنقص صحته. تشبه Light Wars AR وFlash Tag AR.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1eefb;--ink:#1c1640;--panel:#ffffffee;--a:#0097a7;--b:#d6246e;--line:#cfc7ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0b26;--ink:#eee9ff;--panel:#1d1745ee;--a:#38e8ff;--b:#ff4f9a;--line:#3a3070}}
+:root[data-theme="dark"]{--bg:#0f0b26;--ink:#eee9ff;--panel:#1d1745ee;--a:#38e8ff;--b:#ff4f9a;--line:#3a3070}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Rubik,system-ui,sans-serif}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.l{position:fixed;z-index:5}
+#top{top:env(safe-area-inset-top,0px);inset-inline:0;padding:10px 14px;display:flex;gap:10px;align-items:center;background:linear-gradient(#000a,#0000);color:#fff}
+#badge{font-weight:900;padding:4px 12px;border-radius:8px;color:#06222a;background:var(--a)}
+#hpw{flex:1;height:16px;border:2px solid #fff;border-radius:9px;overflow:hidden;background:#0008}
+#hp{height:100%;width:100%;background:var(--a);transition:width .25s}
+#cross{inset:0;margin:auto;width:90px;height:90px;border:3px solid var(--a);border-radius:50%;box-shadow:0 0 14px var(--a);pointer-events:none}
+#cross:after{content:"";position:absolute;inset:50% auto auto 50%;width:8px;height:8px;margin:-4px;background:var(--b);border-radius:50%}
+#bot{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+#en{display:flex;gap:6px}
+#en i{width:26px;height:10px;border-radius:5px;background:#fff4;border:1px solid #fff}
+#en i.on{background:var(--b);box-shadow:0 0 8px var(--b)}
+#fire{width:116px;height:116px;border-radius:50%;border:5px solid #fff;background:var(--b);color:#fff;font:900 1.2rem Rubik,sans-serif}
+#fire:disabled{opacity:.4}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#msg{top:34%;inset-inline:0;text-align:center;font-weight:900;font-size:2rem;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none}
+#flash{inset:0;background:#f02;opacity:0;pointer-events:none;transition:opacity .4s}
+#strobe{inset:0;z-index:30;display:none;background:#000}
+#setup,#dead{position:fixed;overflow:auto;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;max-width:520px;margin:0 auto}
+#dead{display:none;background:#000d;color:#fff;align-items:center;text-align:center;font-size:1.4rem;font-weight:900}
+h1{font-size:2.2rem;font-weight:900;margin:0}
+p{line-height:1.7;margin:0}
+label{font-weight:700;display:block;margin-bottom:6px}
+select,#go{width:100%;font:inherit;font-weight:700;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+#go{background:var(--b);color:#fff;border:0;font-size:1.2rem}
+.sm{font-size:.85rem;opacity:.8}
+</style>
+</head>
+<body>
+<video id="v" playsinline muted></video>
+<div id="top" class="l"><span id="badge">لاعب 1</span><div id="hpw"><div id="hp"></div></div><span id="dth">0 ✖</span></div>
+<div id="cross" class="l"></div>
+<div id="msg" class="l"></div>
+<div id="flash" class="l"></div>
+<div id="bot" class="l"><div id="en"></div><button id="fire" disabled>أطلق</button></div>
+<div id="strobe" class="l"></div>
+<div id="dead"><div id="dtx"></div></div>
+
+<div id="setup">
+  <h1>حرب الضوء</h1>
+  <p>كل لاعب يطلق نمط وميض فيه رقمه. كاميرا الخصم تلتقطه فتنقص صحته. الكل ضد الكل، وأي لاعب يقدر يضرب أي لاعب تاني. اختار رقم مختلف عن صحابك.</p>
+  <div><label for="pid">رقمك</label>
+  <select id="pid"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+  <div><label for="cam">الكاميرا</label>
+  <select id="cam"><option value="user">الأمامية: الشاشة هي الوميض (كل الأجهزة)</option><option value="environment">الخلفية: الفلاش (أندرويد غالبًا)</option></select></div>
+  <button id="go">ابدأ</button>
+  <p id="err" style="color:var(--b);font-weight:700"></p>
+  <p class="sm">قفوا قدام بعض وكل واحد يرفع موبايله ناحية التاني. الإضاءة الهادية أحسن، والأفضل مسافة من 2 لـ 8 متر. وميض الشاشة والفلاش ممكن يضايق اللي عنده حساسية ضوء.</p>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var v=$('v'),cv=document.createElement('canvas');cv.width=160;cv.height=120;
+var cx=cv.getContext('2d',{willReadFrequently:true});
+var SLOT=100,MAXE=5;
+var S={id:0,hp:100,deaths:0,energy:MAXE,emit:false,dead:false,track:null,torch:false,buf:[],last:0,actx:null};
+var en=$('en');for(var q=0;q<MAXE;q++)en.appendChild(document.createElement('i'));
+function team(i){return i<4?0:1}
+function paintE(){[].forEach.call(en.children,function(e,k){e.className=k<S.energy?'on':''})}
+function say(t){var m=$('msg');m.textContent=t;setTimeout(function(){if(m.textContent===t)m.textContent=''},1500)}
+function tone(f0,f1,d,type){try{var a=S.actx,o=a.createOscillator(),g=a.createGain();o.type=type||'sawtooth';o.frequency.setValueAtTime(f0,a.currentTime);o.frequency.exponentialRampToValueAtTime(f1,a.currentTime+d);g.gain.value=.15;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+
+$('go').onclick=function(){
+  S.id=+$('pid').value-1;
+  var face=$('cam').value;
+  S.actx=new (window.AudioContext||window.webkitAudioContext)();
+  (navigator.mediaDevices?navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face}},audio:false}):Promise.reject({name:'NoMedia'})).then(function(st){
+    v.srcObject=st;v.play();S.track=st.getVideoTracks()[0];
+    try{var c=S.track.getCapabilities();S.torch=face==='environment'&&!!(c&&c.torch)}catch(e){}
+    v.style.transform=face==='user'?'scaleX(-1)':'none';
+    $('badge').textContent='لاعب '+(S.id+1);
+    $('badge').style.background='var(--b)';
+    $('setup').style.display='none';$('fire').disabled=false;paintE();
+    try{navigator.wakeLock&&navigator.wakeLock.request('screen')}catch(e){}
+    requestAnimationFrame(frame);
+    setInterval(function(){if(S.energy<MAXE&&!S.dead){S.energy++;paintE()}},2000);
+  }).catch(function(e){var n=e&&e.name;$('err').textContent=(n==='NotAllowedError'||n==='NoMedia'||n==='SecurityError')?'الكاميرا مقفولة. افتح الرابط في Safari أو Chrome مباشرة (مش جوه تطبيق تاني) واسمح بالكاميرا، وبعدين دوس ابدأ.':'الكاميرا دي مش شغالة ('+n+'). جرب الكاميرا التانية.'});
+};
+
+function setLight(on){
+  if(S.torch)S.track.applyConstraints({advanced:[{torch:on}]}).catch(function(){});
+  else $('strobe').style.background=on?'#fff':'#000';
+}
+$('fire').onclick=function(){
+  if(S.emit||S.dead||S.energy<1)return;
+  S.energy--;paintE();tone(1000,200,.25);
+  var b=S.id,bits=[1,0,1,(b>>2)&1,(b>>1)&1,b&1,0,0];
+  bits[6]=bits[3]^bits[4]^bits[5];
+  S.emit=true;$('fire').disabled=true;
+  if(!S.torch)$('strobe').style.display='block';
+  bits.forEach(function(x,i){setTimeout(function(){setLight(!!x)},i*SLOT)});
+  setTimeout(function(){setLight(false);$('strobe').style.display='none';S.emit=false;S.buf=[];$('fire').disabled=S.dead},bits.length*SLOT);
+};
+
+function frame(){
+  if(v.readyState>=2){
+    cx.drawImage(v,0,0,160,120);
+    var d=cx.getImageData(0,0,160,120).data,c=new Float32Array(48),n=new Uint16Array(48),k;
+    for(var y=0;y<120;y+=2)for(var x=0;x<160;x+=2){var i=(y*160+x)*4;k=((y/20)|0)*8+((x/20)|0);c[k]+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n[k]++}
+    for(k=0;k<48;k++)c[k]/=n[k];
+    var t=performance.now();S.buf.push({t:t,c:c});
+    while(S.buf[0].t<t-2200)S.buf.shift();
+    if(!S.emit&&!S.dead&&t-S.last>1500)decode(t);
+  }
+  requestAnimationFrame(frame);
+}
+
+function near(ts){var B=S.buf,bj=0,bd=1e9;for(var j=0;j<B.length;j++){var dd=Math.abs(B[j].t-ts);if(dd<bd){bd=dd;bj=j}}return bj}
+function decode(now){
+  var B=S.buf;if(B.length<20)return;
+  var best=-1,bd=0,mn0=0,mx0=0,k,j;
+  for(k=0;k<48;k++){var mn=999,mx=0;for(j=0;j<B.length;j++){var q=B[j].c[k];if(q<mn)mn=q;if(q>mx)mx=q}if(mx-mn>bd){bd=mx-mn;best=k;mn0=mn;mx0=mx}}
+  if(bd<45)return;
+  var th=(mn0+mx0)/2;
+  for(j=1;j<B.length;j++){
+    if(B[j].c[best]>th&&B[j-1].c[best]<=th){
+      var t0=B[j].t-15;if(now-t0<SLOT*8+60)continue;
+      var bits=[];
+      for(var s=0;s<8;s++)bits.push(B[near(t0+s*SLOT+SLOT/2)].c[best]>th?1:0);
+      if(bits[0]===1&&bits[1]===0&&bits[2]===1&&bits[7]===0&&bits[6]===(bits[3]^bits[4]^bits[5])){
+        S.last=now;hit(bits[3]*4+bits[4]*2+bits[5]);return;
+      }
+    }
+  }
+}
+
+function hit(id){
+  if(id===S.id)return;
+  S.hp=Math.max(0,S.hp-20);$('hp').style.width=S.hp+'%';
+  var f=$('flash');f.style.opacity=.6;setTimeout(function(){f.style.opacity=0},200);
+  try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+  tone(140,60,.35,'square');say('اتصبت من اللاعب '+(id+1));
+  if(S.hp<=0)die(id);
+}
+function die(id){
+  S.dead=true;S.deaths++;$('dth').textContent=S.deaths+' ✖';$('fire').disabled=true;
+  tone(500,50,.8,'square');
+  var s=6,el=$('dead');el.style.display='flex';
+  (function tick(){
+    $('dtx').innerHTML='خرجت بضربة من اللاعب '+(id+1)+'<br>هترجع بعد '+s+' ثانية';
+    if(s--<=0){el.style.display='none';S.dead=false;S.hp=100;S.energy=MAXE;S.buf=[];S.last=performance.now()+2000;$('hp').style.width='100%';paintE();$('fire').disabled=false;return}
+    setTimeout(tick,1000);
+  })();
+}
+})();
+</script>
+</body>
+</html>
